@@ -1,0 +1,63 @@
+import sqlite3
+import tempfile
+import unittest
+from contextlib import closing
+from pathlib import Path
+
+import httpx
+from backend.app import main
+from backend.app.database.seed_schemes import initialize
+
+class ApiTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.db = Path(self.temp.name) / "test.sqlite3"
+        self.previous_db = main.DB
+        main.DB = self.db
+        initialize(self.db)
+        self.client = httpx.AsyncClient(transport=httpx.ASGITransport(app=main.app), base_url="http://test")
+
+    async def asyncTearDown(self):
+        await self.client.aclose()
+        main.DB = self.previous_db
+        self.temp.cleanup()
+
+    async def test_seed_and_stats(self):
+        self.assertEqual(initialize(self.db), {"inserted": 0, "existing": 40})
+        stats = (await self.client.get("/api/stats")).json()
+        self.assertEqual(stats["total"], 40)
+        self.assertEqual(stats["states"], {"Andhra Pradesh": 20, "Telangana": 20})
+        with closing(sqlite3.connect(self.db)) as db, db:
+            db.execute("UPDATE schemes SET name='Updated name' WHERE id=1")
+        initialize(self.db)
+        self.assertEqual((await self.client.get("/api/schemes/1")).json()["name"], "Updated name")
+
+    async def test_directory(self):
+        response = await self.client.get("/api/schemes", params={"state": "Telangana", "limit": 5, "page": 2})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["total"], 20)
+        self.assertEqual(len(response.json()["items"]), 5)
+        self.assertTrue(all(s["state"] == "Telangana" for s in response.json()["items"]))
+        found = (await self.client.get("/api/schemes/search", params={"q": "Gruha Jyothi"})).json()
+        self.assertEqual(found["total"], 1)
+        self.assertEqual((await self.client.get("/api/schemes/9999")).status_code, 404)
+
+    async def test_incomplete_eligibility(self):
+        result = (await self.client.post("/api/eligibility/check", json={"scheme_id": 1, "answers": {"age": 65}})).json()
+        self.assertEqual(result["summary"], "More Information Required")
+        self.assertEqual(result["conditions"], [])
+        self.assertEqual(main.evaluate({"field": "age", "operator": "gte", "value": 60}, {"age": 65}), "Needs Verification")
+        self.assertEqual(main.evaluate({"field": "age", "operator": "gte", "value": 60, "source": "test"}, {"age": 65}), "Matched")
+        rules = [{"field": "age", "operator": "gte", "value": 60, "source": "test", "group": "a"},
+                 {"field": "age", "operator": "lte", "value": 20, "source": "test", "group": "b"}]
+        self.assertEqual(main.evaluate_conditions(rules, {"age": "65"}, True)[1], "Matched")
+        self.assertEqual(main.evaluate_conditions(rules, {}, True)[1], "More Information Required")
+
+    async def test_contact(self):
+        response = await self.client.post("/api/contact", json={"name": "Test", "email": "test@example.org", "message": "A test message."})
+        self.assertEqual(response.status_code, 200)
+        with closing(sqlite3.connect(self.db)) as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM contact_messages").fetchone()[0], 1)
+
+if __name__ == "__main__":
+    unittest.main()

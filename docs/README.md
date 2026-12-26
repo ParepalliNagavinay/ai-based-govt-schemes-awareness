@@ -1,0 +1,1 @@
+The project reference PDF was not included in the available workspace. Add it here as AP_Telangana_Government_Schemes_40.pdf when available. Review its contents against official government notifications before publishing verified scheme information.
