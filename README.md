@@ -2,6 +2,10 @@
 
 SchemeSaathi is a multilingual government-scheme navigator for Andhra Pradesh and Telangana. The project includes a React/Vite interface, FastAPI API, an idempotent 40-name seed, a local citizen workspace, an indicative rule evaluator, and optional LangChain/Chroma retrieval.
 
+## Diagrams
+
+View the [UML class diagram, user flow and data flow](docs/diagrams.md). GitHub renders the Mermaid diagrams automatically.
+
 ## Run on another laptop
 
 ### 1. Install the prerequisites
