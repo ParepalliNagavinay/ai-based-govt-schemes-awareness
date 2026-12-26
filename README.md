@@ -2,25 +2,70 @@
 
 SchemeSaathi is a multilingual government-scheme navigator for Andhra Pradesh and Telangana. The project includes a React/Vite interface, FastAPI API, an idempotent 40-name seed, a local citizen workspace, an indicative rule evaluator, and optional LangChain/Chroma retrieval.
 
-## Project status
+## Run on another laptop
 
-The master prompt supplied the 40 names and a few status notes. The referenced `docs/AP_Telangana_Government_Schemes_40.pdf` was not present in the workspace. Consequently, the seed contains provisional categories and placeholder guidance, with no invented amounts, criteria, documents, or application links. All records remain unverified unless a maintainer supplies reviewed evidence. Legacy, proposed, and announced examples retain their supplied distinctions.
+### 1. Install the prerequisites
 
-The citizen workspace currently stores profile, saved schemes, checklist progress, and chat history in the browser. Account registration, login, password reset, role-based dashboards, and the administrator web interface are not implemented. The application is therefore an academic prototype and is not ready for public deployment with personal accounts. Scheme maintenance is available through the local command described below.
+Install Git, Python 3.12 or later, Node.js 20.19+ or 22.12+, and VS Code. Node.js includes npm. Open VS Code and select **Terminal → New Terminal**.
 
-## Run locally
+### 2. Clone the project
 
-Use Python 3.12 or later. Node.js 20.19+ or 22.12+ is needed for the React build.
+```bash
+git clone https://github.com/ParepalliNagavinay/ai-based-govt-schemes-awareness.git
+cd ai-based-govt-schemes-awareness
+```
+
+### 3. Install and build
+
+On Windows PowerShell, run
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 npm.cmd ci --prefix frontend
 npm.cmd run build --prefix frontend
+```
+
+On macOS or Linux, run
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+npm ci --prefix frontend
+npm run build --prefix frontend
+```
+
+### 4. Start the application
+
+Windows PowerShell
+
+```powershell
 .\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --reload
 ```
 
-Open http://127.0.0.1:8000. FastAPI seeds the local SQLite database on startup. If the frontend has not been built, the server serves a standalone version of the same interface. For frontend development, run the API on port 8000 and `npm.cmd run dev --prefix frontend` in a second terminal.
+macOS or Linux
+
+```bash
+.venv/bin/python -m uvicorn backend.app.main:app --reload
+```
+
+Open **http://127.0.0.1:8000** in your browser. Keep the terminal running while using the site. Press **Ctrl+C** to stop it.
+
+The default setup uses SQLite and automatically seeds 40 scheme names on first startup. No separate database installation is needed. Account services and live AI require additional work or configuration, as noted below.
+
+### 5. Run again later
+
+Open the project folder in VS Code and repeat the start command from step 4. Rebuild the frontend with `npm.cmd run build --prefix frontend` on Windows or `npm run build --prefix frontend` on macOS/Linux after changing frontend files.
+
+## Project status
+
+The master prompt supplied the 40 names and a few status notes. The referenced `docs/AP_Telangana_Government_Schemes_40.pdf` was not present in the workspace. Consequently, the seed contains provisional categories and placeholder guidance, with no invented amounts, criteria, documents, or application links. All records remain unverified unless a maintainer supplies reviewed evidence. Legacy, proposed, and announced examples retain their supplied distinctions.
+
+The citizen workspace currently stores profile, saved schemes, checklist progress, and chat history in the browser. Account registration, login, password reset, role-based dashboards, and the administrator web interface are not implemented. The application is therefore an academic prototype and is not ready for public deployment with personal accounts. Scheme maintenance is available through the local command described below.
+
+## Frontend development
+
+With the API running on port 8000, run `npm.cmd run dev --prefix frontend` in a second Windows terminal. On macOS/Linux, use `npm run dev --prefix frontend`. Open the URL printed by Vite, usually http://localhost:5173.
 
 ## PostgreSQL and migrations
 
