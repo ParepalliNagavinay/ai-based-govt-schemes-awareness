@@ -1,6 +1,7 @@
 """Server-side contact delivery through the Resend HTTPS API."""
 import hashlib
 import json
+import logging
 import os
 import re
 import urllib.error
@@ -13,6 +14,14 @@ SUBJECTS = ("General enquiry", "Scheme information", "Eligibility assistance", "
 EMAIL_PATTERN = re.compile(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$")
 MAIL_KEYS = ("RESEND_API_KEY", "RESEND_FROM_EMAIL", "CONTACT_TO_EMAIL")
 RESEND_URL = "https://api.resend.com/emails"
+logger = logging.getLogger(__name__)
+MAX_ERROR_BYTES = 8192
+PROVIDER_ERROR_NAMES = frozenset({
+    "validation_error", "invalid_api_key", "restricted_api_key", "missing_api_key",
+    "rate_limit_exceeded", "invalid_idempotency_key", "invalid_request",
+    "application_error", "internal_server_error", "not_found",
+    "daily_quota_exceeded", "monthly_quota_exceeded",
+})
 
 
 class MailConfigurationError(Exception):
@@ -27,6 +36,51 @@ def mail_config():
     path = Path(__file__).resolve().parents[2] / ".env"
     local = dotenv_values(path, interpolate=False) if path.is_file() else {}
     return {key: os.environ.get(key, local.get(key) or "") for key in MAIL_KEYS}
+
+
+def log_resend_error(error):
+    # Provider bodies may echo submitted data or credentials. Log only known
+    # error names and fixed diagnostic categories, never arbitrary body text.
+    status = error.code
+    category = "unrecognized response"
+    name = "unknown"
+    try:
+        raw = error.read(MAX_ERROR_BYTES + 1)
+        if len(raw) > MAX_ERROR_BYTES:
+            category = "response too large"
+        else:
+            try:
+                data = json.loads(raw)
+            except (ValueError, UnicodeError):
+                data = None
+            if isinstance(data, dict):
+                candidate = data.get("name")
+                if isinstance(candidate, str) and candidate in PROVIDER_ERROR_NAMES:
+                    name = candidate
+                message = data.get("message")
+                if isinstance(message, str):
+                    lower = message.lower()
+                    if "domain" in lower and ("not verified" in lower or "verify" in lower):
+                        category = "sender domain not verified"
+                    elif "api key" in lower:
+                        category = "API key rejected"
+                    elif "from" in lower and ("invalid" in lower or "required" in lower):
+                        category = "invalid sender"
+                    elif "rate limit" in lower or "quota" in lower:
+                        category = "rate limit or quota"
+                    elif "idempotency" in lower:
+                        category = "idempotency conflict or invalid key"
+                    elif name == "validation_error":
+                        category = "request validation failed"
+                    else:
+                        category = "provider reported an error"
+            elif data is None:
+                category = "empty or malformed JSON"
+    except (OSError, ValueError):
+        category = "unable to read response"
+    finally:
+        error.close()
+    logger.warning("Resend request failed: HTTP %s, name=%s, detail=%s", status, name, category)
 
 
 def send_contact_email(body, user_id=None):
@@ -63,7 +117,7 @@ def send_contact_email(body, user_id=None):
         if not isinstance(result, dict) or not isinstance(result.get("id"), str) or not result["id"].strip():
             raise MailDeliveryError("The email provider did not confirm acceptance.")
     except urllib.error.HTTPError as exc:
-        exc.close()
+        log_resend_error(exc)
         raise MailDeliveryError("The email provider rejected the request. Please try again later.") from None
     except (urllib.error.URLError, OSError, ValueError) as exc:
         raise MailDeliveryError("Your message was saved, but email delivery could not be confirmed. Please try again later.") from exc

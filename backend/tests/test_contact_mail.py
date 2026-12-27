@@ -51,6 +51,47 @@ class ContactMailTests(unittest.TestCase):
                 send_contact_email(self.body)
 
     @patch("backend.app.contact_mail.urllib.request.urlopen")
+    def test_http_error_diagnostics_are_safe(self, request):
+        for status, name, message, detail in [
+            (401, "invalid_api_key", "Invalid API key", "API key rejected"),
+            (403, "validation_error", "Domain is not verified", "sender domain not verified"),
+            (422, "validation_error", "Invalid from address", "invalid sender"),
+        ]:
+            with self.subTest(status=status):
+                body = io.BytesIO(json.dumps({
+                    "name": name, "message": message + " test-key Bearer secret-value"
+                }).encode())
+                request.side_effect = urllib.error.HTTPError(
+                    "https://api.resend.com/emails", status, "Rejected", {}, body)
+                with patch("backend.app.contact_mail.mail_config", return_value=self.config):
+                    with self.assertLogs("backend.app.contact_mail", level="WARNING") as logs:
+                        with self.assertRaises(MailDeliveryError) as caught:
+                            send_contact_email(self.body)
+                output = " ".join(logs.output)
+                self.assertIn(str(status), output)
+                self.assertIn(name, output)
+                self.assertIn(detail, output)
+                self.assertNotIn("test-key", output + str(caught.exception))
+                self.assertNotIn("secret-value", output + str(caught.exception))
+                self.assertTrue(body.closed)
+
+    @patch("backend.app.contact_mail.urllib.request.urlopen")
+    def test_unexpected_error_bodies(self, request):
+        for raw in (b"not JSON secret-value", b'["secret-value"]', b'{"name":"secret-value"}',
+                    b"x" * 9000):
+            with self.subTest(raw_length=len(raw)):
+                body = io.BytesIO(raw)
+                request.side_effect = urllib.error.HTTPError(
+                    "https://api.resend.com/emails", 500, "Rejected", {}, body)
+                with patch("backend.app.contact_mail.mail_config", return_value=self.config):
+                    with self.assertLogs("backend.app.contact_mail", level="WARNING") as logs:
+                        with self.assertRaises(MailDeliveryError):
+                            send_contact_email(self.body)
+                self.assertIn("HTTP 500", " ".join(logs.output))
+                self.assertNotIn("secret-value", " ".join(logs.output))
+                self.assertTrue(body.closed)
+
+    @patch("backend.app.contact_mail.urllib.request.urlopen")
     def test_missing_acceptance_id(self, request):
         request.return_value = Response(b'{"error":"unexpected"}')
         with patch("backend.app.contact_mail.mail_config", return_value=self.config):
