@@ -5,7 +5,7 @@ import smtplib
 from contextlib import asynccontextmanager, closing
 from pathlib import Path
 from typing import Any
-
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -26,6 +26,17 @@ async def lifespan(app):
 
 app = FastAPI(title="SchemeSaathi", lifespan=lifespan)
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://ai-based-govt-schemes-awareness-git-main-nagavinay-s-projects.vercel.app",
+        "http://localhost:5173",
+        "http://localhost:3000",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 def unpack(row):
     result = dict(row)
     result.update(json.loads(result.pop("data")))
