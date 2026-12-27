@@ -1,6 +1,7 @@
 import {mountSchemeSheetImport} from './lib/schemeSheetImport.js';
 import {apiUrl} from './lib/apiConfig.js';
 import {schemeArtworkUrl} from './lib/schemeArtwork.js';
+import {sendEmailJsContact} from './lib/contactEmailJs.js';
 
 const paths = {
   landmark:'<path d="m3 9 9-6 9 6M4 10h16M5 20h14M3 22h18M7 11v8m5-8v8m5-8v8"/>',
@@ -649,7 +650,14 @@ async function onSubmit(e){
   const button=f.querySelector('button[type="submit"]'),result=f.querySelector('#contact-result');
   if(button.disabled)return;
   const label=button.innerHTML;button.disabled=true;button.textContent=contactFormCopy[lang].sending;result.textContent='';
-  try{const r=await post('/contact',data);result.textContent=r.message;f.reset();f.querySelector('#contact-count').textContent='0 / 1000'}
+  try{
+   const r=await post('/contact',data);
+   if(r.delivery_provider==='emailjs'){
+    await sendEmailJsContact(data);
+    result.textContent='Your message was sent successfully.';
+   }else result.textContent=r.message;
+   f.reset();f.querySelector('#contact-count').textContent='0 / 1000';
+  }
   catch(err){showError('#contact-result',err)}
   finally{button.disabled=false;button.innerHTML=label}return;
  }

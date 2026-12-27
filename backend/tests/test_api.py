@@ -71,6 +71,17 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
             response = await self.client.post("/api/contact", json={"name": "Test", "email": "test@example.org", "message": "A test message."})
         self.assertEqual(response.status_code, 503)
 
+    async def test_contact_emailjs_saves_without_resend(self):
+        with patch.dict("os.environ", {"CONTACT_DELIVERY_PROVIDER": "emailjs"}):
+            with patch("backend.app.main.send_contact_email") as send:
+                response = await self.client.post("/api/contact", json={
+                    "name": "Test", "email": "test@example.org", "message": "A test message."})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["delivery_provider"], "emailjs")
+        send.assert_not_called()
+        with closing(sqlite3.connect(self.db)) as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM contact_messages").fetchone()[0], 1)
+
     async def test_contact_rejects_invalid_email_and_subject(self):
         response = await self.client.post("/api/contact", json={"name": "Test", "email": "bad\\nBcc: test@example.org", "subject": "Invalid", "message": "A test message."})
         self.assertEqual(response.status_code, 422)

@@ -283,6 +283,12 @@ def contact(body: Contact, user=Depends(require_user)):
         with closing(sqlite3.connect(DB)) as db, db:
             db.execute("INSERT INTO contact_messages(name,email,message) VALUES(?,?,?)",
                        (stored.name, stored.email, stored.message))
+    provider = os.getenv("CONTACT_DELIVERY_PROVIDER", "resend").strip().lower()
+    if provider == "emailjs":
+        # The browser sends the notification after the database save succeeds.
+        return {"message": "Your message was saved.", "delivery_provider": "emailjs"}
+    if provider != "resend":
+        raise HTTPException(503, "Contact email delivery is not configured.")
     try:
         send_contact_email(body, user_id=user.get("id") if user else None)
     except MailConfigurationError as exc:
