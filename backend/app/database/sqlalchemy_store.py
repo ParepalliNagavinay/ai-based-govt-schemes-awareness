@@ -4,7 +4,7 @@ from functools import lru_cache
 from datetime import datetime
 
 from sqlalchemy import (Boolean, DateTime, ForeignKey, Integer, JSON, String,
-                        Text, create_engine, func, select)
+                        Text, create_engine, func, select, inspect, text)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, Session
 
 class Base(DeclarativeBase):
@@ -98,19 +98,21 @@ def initialize_store():
 def list_schemes():
     with Session(engine()) as session:
         results = []
+        columns = {column["name"] for column in inspect(session.connection()).get_columns("schemes")}
+        images = dict(session.execute(text("SELECT id, image_url FROM schemes")).all()) if "image_url" in columns else {}
         for s in session.scalars(select(Scheme).order_by(Scheme.id)):
             data = dict(s.data)
             if s.rules:
                 data["eligibility"] = [{"field": r.field, "operator": r.operator, "value": r.value["value"],
                     "source": r.source, "label": r.label, "group": r.group_name} for r in s.rules]
-            results.append({**data, "id": s.id, "name": s.name, "slug": s.slug, "state": s.state,
+            results.append({**data, "image_url": images.get(s.id), "id": s.id, "name": s.name, "slug": s.slug, "state": s.state,
                 "category": s.category, "status": s.status, "created_at": s.created_at.isoformat(),
                 "updated_at": s.updated_at.isoformat()})
         return results
 
 def save_contact(body):
     with Session(engine()) as session, session.begin():
-        session.add(ContactMessage(**body.model_dump()))
+        session.add(ContactMessage(name=body.name, email=body.email, message=body.message))
 
 def update_record(slug, patch):
     with Session(engine()) as session, session.begin():

@@ -1,15 +1,19 @@
 import json
 import os
 import sqlite3
+import smtplib
 from contextlib import asynccontextmanager, closing
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+from starlette.concurrency import run_in_threadpool
 
+from .auth import require_admin, require_permission, require_user
+from .contact_mail import EMAIL_PATTERN, SUBJECTS, MailConfigurationError, MailDeliveryError, send_contact_email
 from .database.seed_schemes import DB, initialize
 
 WEB = Path(__file__).resolve().parents[2] / "frontend" / "public"
@@ -139,15 +143,91 @@ def evaluate_conditions(rules, answers, complete):
         summary = "More Information Required"
     return conditions, summary
 
+@app.get("/api/me")
+def me(user=Depends(require_user)):
+    if user is None:
+        return {"id": None, "email": None, "role": "citizen"}
+    from .auth import fetch_profile, fetch_admin_access
+    profile = fetch_profile(user["id"], user["token"])
+    access = fetch_admin_access(user["token"])
+    return {
+        "id": user["id"],
+        "email": user.get("email"),
+        "role": "admin" if access and access.get("status") == "approved" else "citizen",
+        "profile": profile,
+    }
+
+
+class SchemeEdit(BaseModel):
+    name: str = Field(min_length=1, max_length=300)
+    status: str
+    description: str = Field(min_length=1, max_length=10000)
+
+
+@app.patch("/api/admin/schemes/{scheme_id}")
+def admin_edit_scheme(scheme_id: int, body: SchemeEdit,
+                      admin=Depends(require_permission("schemes.write"))):
+    from .database.manage_schemes import validate, update_sqlite
+    existing = detail(scheme_id)
+    patch = {"slug": existing["slug"], "name": body.name.strip(), "status": body.status,
+             "data": {"description": body.description.strip()}}
+    if not patch["name"] or not patch["data"]["description"]:
+        raise HTTPException(422, "Name and description are required")
+    try:
+        validate(patch)
+        combined = {**existing, **patch["data"]}
+        if body.status == "Active / Current" and not all(combined.get(k) for k in
+                ("source_url", "source_title", "last_verified")):
+            raise ValueError("Active records require source and verification details")
+        if combined.get("application_available") and body.status != "Active / Current":
+            patch["data"]["application_available"] = False
+        if os.getenv("DATABASE_URL"):
+            from .database.sqlalchemy_store import update_record
+            update_record(existing["slug"], patch)
+        else:
+            update_sqlite(patch)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return detail(scheme_id)
+
+@app.get("/api/admin/users")
+def admin_users(admin=Depends(require_admin)):
+    return {"message": "User records are stored in Supabase Auth and the profiles table.", "admin_id": admin["id"]}
+
+@app.get("/api/admin/reports")
+def admin_reports(admin=Depends(require_permission("analytics.read"))):
+    records = all_schemes()
+    return {
+        "total": len(records),
+        "states": {state: sum(s["state"] == state for s in records) for state in ["Andhra Pradesh", "Telangana"]},
+        "categories": len({s["category"] for s in records}),
+        "admin_id": admin["id"],
+    }
+
+@app.put("/api/admin/schemes/{scheme_id}/image")
+async def admin_upload_image(scheme_id: int, request: Request, admin=Depends(require_permission("schemes.write"))):
+    from .scheme_images import MAX_BYTES, upload_image
+    data = bytearray()
+    async for chunk in request.stream():
+        if len(data) + len(chunk) > MAX_BYTES:
+            raise HTTPException(413, "Image exceeds the 2 MB limit.")
+        data.extend(chunk)
+    return await run_in_threadpool(upload_image, scheme_id, bytes(data), admin["token"])
+
+@app.delete("/api/admin/schemes/{scheme_id}/image")
+def admin_remove_image(scheme_id: int, admin=Depends(require_permission("schemes.write"))):
+    from .scheme_images import remove_image
+    return remove_image(scheme_id, admin["token"])
+
 @app.post("/api/eligibility/check")
-def check(body: CheckRequest):
+def check(body: CheckRequest, user=Depends(require_user)):
     scheme = detail(body.scheme_id)
     results, summary = evaluate_conditions(scheme["eligibility"], body.answers, scheme["rules_complete"])
     return {"summary": summary, "conditions": results,
             "disclaimer": "Eligibility results are indicative only and do not guarantee government approval. Final eligibility is determined by the relevant government department."}
 
 @app.post("/api/recommendations")
-def recommendations(profile: dict[str, Any]):
+def recommendations(profile: dict[str, Any], user=Depends(require_user)):
     results = []
     for s in all_schemes():
         if profile.get("state") and s["state"] != profile["state"]:
@@ -162,18 +242,45 @@ def recommendations(profile: dict[str, Any]):
 class Contact(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     email: str = Field(min_length=3, max_length=254)
-    message: str = Field(min_length=10, max_length=3000)
+    phone: str = Field(default="", max_length=25)
+    subject: str = "General enquiry"
+    message: str = Field(min_length=10, max_length=1000)
+
+    @field_validator("email")
+    @classmethod
+    def valid_email(cls, value):
+        if not EMAIL_PATTERN.fullmatch(value):
+            raise ValueError("Enter a valid email address")
+        return value
+
+    @field_validator("subject")
+    @classmethod
+    def valid_subject(cls, value):
+        if value not in SUBJECTS:
+            raise ValueError("Select a valid subject")
+        return value
 
 @app.post("/api/contact")
-def contact(body: Contact):
+def contact(body: Contact, user=Depends(require_user)):
+    # Keep the existing database schema while retaining the additional form fields.
+    stored = body.model_copy(update={"message": f"Subject: {body.subject}\nPhone: {body.phone or 'Not provided'}\n\n{body.message}"})
     if os.getenv("DATABASE_URL"):
         from .database.sqlalchemy_store import save_contact
-        save_contact(body)
-        return {"message": "Your message has been saved."}
-    with closing(sqlite3.connect(DB)) as db, db:
-        db.execute("INSERT INTO contact_messages(name,email,message) VALUES(?,?,?)",
-                   (body.name, body.email, body.message))
-    return {"message": "Your message has been saved."}
+        save_contact(stored)
+    else:
+        with closing(sqlite3.connect(DB)) as db, db:
+            db.execute("INSERT INTO contact_messages(name,email,message) VALUES(?,?,?)",
+                       (stored.name, stored.email, stored.message))
+    try:
+        send_contact_email(body)
+    except MailConfigurationError as exc:
+        detail = str(exc) or "Email delivery is not configured. Please use the contact email directly."
+        raise HTTPException(503, detail) from exc
+    except MailDeliveryError as exc:
+        raise HTTPException(502, str(exc)) from exc
+    except (OSError, smtplib.SMTPException, ValueError) as exc:
+        raise HTTPException(502, "Your message was saved, but email delivery failed. Please try again later.") from exc
+    return {"message": "Your message was sent successfully."}
 
 @app.get("/static/app.js")
 def app_module():
@@ -185,7 +292,7 @@ class ChatRequest(BaseModel):
     scheme_id: int | None = None
 
 @app.post("/api/ai/chat")
-def ai_chat(body: ChatRequest):
+def ai_chat(body: ChatRequest, user=Depends(require_user)):
     from .ai import answer_question, AIUnavailable
     try:
         return answer_question(body, all_schemes())

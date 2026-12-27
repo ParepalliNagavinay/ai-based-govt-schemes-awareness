@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 340" fill="none">
+ <defs>
+  <linearGradient id="bg" x1="70" y1="30" x2="550" y2="300" gradientUnits="userSpaceOnUse"><stop stop-color="#EAF2FF"/><stop offset="1" stop-color="#B9D8EF"/></linearGradient>
+  <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#396FB0"/><stop offset="1" stop-color="#173D70"/></linearGradient>
+ </defs>
+ <ellipse cx="310" cy="310" rx="255" ry="13" fill="#B6CFE2" opacity=".5"/>
+ <path d="M82 243C86 115 186 31 312 31c127 0 220 86 227 212l-15 41H96z" fill="url(#bg)"/>
+ <g stroke="#89AAC8" stroke-width="1.6"><path d="m102 118 83-44 77 39 63-52 84 51 101-34m-325-4 11 80m129-93 11 80m73-29 31 50"/><path d="M85 191q25-106 126-142m203 4q91 35 119 130" stroke-dasharray="4 6"/></g>
+ <g fill="#fff" stroke="#759DBE" stroke-width="1.5"><circle cx="102" cy="118" r="4"/><circle cx="185" cy="74" r="4"/><circle cx="262" cy="113" r="4"/><circle cx="325" cy="61" r="4"/><circle cx="409" cy="112" r="4"/><circle cx="510" cy="78" r="4"/></g>
+ <!-- digital opportunity display -->
+ <rect x="241" y="86" width="147" height="133" rx="12" fill="#7599B8" opacity=".3"/>
+ <rect x="236" y="80" width="147" height="133" rx="12" fill="#fff" stroke="#A8C4DC" stroke-width="2"/>
+ <rect x="248" y="92" width="123" height="22" rx="5" fill="#E0ECFA"/>
+ <circle cx="259" cy="103" r="4" fill="#16865B"/><path d="M270 103h73" stroke="#7297BD" stroke-width="3" stroke-linecap="round"/>
+ <g fill="#EAF2FF"><rect x="248" y="123" width="34" height="34" rx="8"/><rect x="290" y="123" width="34" height="34" rx="8"/><rect x="332" y="123" width="34" height="34" rx="8"/></g>
+ <g stroke="#2459A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m254 138 11-5 11 5-11 5z m4 4v5q7 5 14 0v-5"/><path d="M298 146q1-15 18-16-1 14-18 16m0 2 13-13"/><path d="M339 137h20v13h-20z m5 0v-4h10v4"/></g>
+ <path d="M250 170h112m-112 10h85m-85 10h62" stroke="#B3C9DD" stroke-width="4" stroke-linecap="round"/>
+ <!-- citizen on left, student with tablet -->
+ <path d="M95 291c2-48 14-87 41-102l29-10 30 8c25 15 37 55 39 104z" fill="url(#blue)"/>
+ <path d="m140 186 22 51 23-52-16-8-16 2z" fill="#F7EAD0"/>
+ <path d="m137 188 25 53-31-31 6-11-10-6m60-7-24 55 32-32-6-10 9-7" fill="#28598F"/>
+ <path d="M150 160v24q12 15 25 0v-24" fill="#AF6B47"/>
+ <path d="M132 130c0-24 13-39 33-39 23 0 36 16 34 39l-5 23c-5 18-18 30-30 29-15-1-29-23-32-52z" fill="#C98257"/>
+ <path d="M130 136c-9-20-3-40 13-48 15-12 43-9 55 8 8 13 5 28-1 39l-5-20c-14 0-28-7-37-15-6 12-15 20-24 25z" fill="#263447"/>
+ <g stroke="#543B30" stroke-width="2" stroke-linecap="round"><path d="M141 135h7m24 0h7m-18 1-3 13 5 1m-12 10q11 7 21-1"/></g>
+ <path d="m108 225 17 29 44 12-4 15-50-13c-11-5-20-20-24-34" fill="#315F96"/>
+ <path d="m165 264 20 1 10 9-7 8-25-3z" fill="#C98257"/>
+ <path d="m176 240 45-5-6 41-44 5z" fill="#173D70" stroke="#7BA6CC" stroke-width="2"/>
+ <path d="m180 244 37-4-5 30-37 4z" fill="#BFD9EC"/>
+ <!-- citizen on right, entrepreneur -->
+ <path d="M376 292c1-47 12-85 39-101l28-12 29 8c25 14 38 56 40 105z" fill="#EBA331"/>
+ <path d="m415 190 24-12 27 9-14 56z" fill="#237B63"/>
+ <path d="M466 187c-7 35-29 69-68 103l18 2c38-27 62-66 69-94z" fill="#D88D25"/>
+ <path d="M474 194q-13 45-66 89" stroke="#FFE0A0" stroke-width="4"/>
+ <path d="M426 160v25q12 14 25 0v-25" fill="#AD6745"/>
+ <path d="M407 130c0-24 14-41 35-41 23 0 37 18 36 43l-8 48-54 2c-9-18-11-34-9-52z" fill="#273345"/>
+ <path d="M414 128c0-22 11-35 28-35 19 0 32 16 31 37l-5 22c-4 18-16 30-28 30-15-1-27-22-26-54z" fill="#D38E63"/>
+ <path d="M409 132c-4-24 9-42 30-44 19-4 37 9 40 26-21 2-32-6-42-16-5 15-13 27-28 34z" fill="#273345"/>
+ <circle cx="441" cy="120" r="2" fill="#A64532"/>
+ <g stroke="#573B30" stroke-width="2" stroke-linecap="round"><path d="M419 135h7m22 0h7m-16 2-3 12 5 1m-11 10q9 6 18-1"/></g>
+ <path d="m391 229 13 24 31 12-4 14-38-13c-12-6-19-18-23-28" fill="#DF9728"/>
+ <path d="m432 263 21 1 9 9-7 8-25-3z" fill="#D38E63"/>
+ <!-- floating categories -->
+ <g font-family="Segoe UI,Arial,sans-serif" font-size="11" font-weight="600" fill="#25476A">
+  <g transform="translate(8 38) rotate(-3)"><rect x="2" y="4" width="151" height="35" rx="9" fill="#91ABC5" opacity=".3"/><rect width="151" height="35" rx="9" fill="#fff" stroke="#BBD0E2"/><circle cx="17" cy="17" r="10" fill="#E0ECFA"/><path d="m11 17 6-4 6 4-6 4z" stroke="#2459A6" stroke-width="1.5"/><text x="33" y="21">Education support</text></g>
+  <g transform="translate(454 34) rotate(3)"><rect x="2" y="4" width="151" height="35" rx="9" fill="#91ABC5" opacity=".3"/><rect width="151" height="35" rx="9" fill="#fff" stroke="#BBD0E2"/><circle cx="17" cy="17" r="10" fill="#DDF2E7"/><path d="M11 22q2-12 13-12-2 10-13 12" stroke="#16865B" stroke-width="1.5"/><text x="33" y="21">Agriculture</text></g>
+  <g transform="translate(12 232) rotate(-2)"><rect width="138" height="35" rx="9" fill="#fff" stroke="#BBD0E2"/><circle cx="17" cy="17" r="10" fill="#FFF0D7"/><path d="M11 16h12v7H11z m3 0v-3h6v3" stroke="#A96C12" stroke-width="1.5"/><text x="33" y="21">Employment</text></g>
+  <g transform="translate(467 226) rotate(2)"><rect width="143" height="35" rx="9" fill="#fff" stroke="#BBD0E2"/><circle cx="17" cy="17" r="10" fill="#DDF2E7"/><path d="m17 10 6 3v5q0 4-6 7-6-3-6-7v-5z" stroke="#16865B" stroke-width="1.5"/><text x="33" y="21">Social welfare</text></g>
+ </g>
+ <path d="M75 304h471" stroke="#91AEC8" stroke-width="2" stroke-linecap="round"/>
+ <g stroke="#729EC0" stroke-width="2" stroke-linecap="round"><path d="M82 92v10m-5-5h10m450 64v10m-5-5h10"/></g>
+ <circle cx="211" cy="59" r="3" fill="#F59E0B"/>
+</svg>

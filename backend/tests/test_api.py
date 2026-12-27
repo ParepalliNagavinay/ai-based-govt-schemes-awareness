@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from contextlib import closing
 from pathlib import Path
+from unittest.mock import patch
 
 import httpx
 from backend.app import main
@@ -10,6 +11,7 @@ from backend.app.database.seed_schemes import initialize
 
 class ApiTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
+        main.app.dependency_overrides[main.require_user] = lambda: None
         self.temp = tempfile.TemporaryDirectory()
         self.db = Path(self.temp.name) / "test.sqlite3"
         self.previous_db = main.DB
@@ -18,6 +20,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.client = httpx.AsyncClient(transport=httpx.ASGITransport(app=main.app), base_url="http://test")
 
     async def asyncTearDown(self):
+        main.app.dependency_overrides.pop(main.require_user, None)
         await self.client.aclose()
         main.DB = self.previous_db
         self.temp.cleanup()
@@ -54,10 +57,23 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(main.evaluate_conditions(rules, {}, True)[1], "More Information Required")
 
     async def test_contact(self):
-        response = await self.client.post("/api/contact", json={"name": "Test", "email": "test@example.org", "message": "A test message."})
+        with patch("backend.app.main.send_contact_email") as send:
+            response = await self.client.post("/api/contact", json={"name": "Test", "email": "test@example.org", "subject": "Scheme information", "phone": "+91 9876543210", "message": "A test message."})
+        send.assert_called_once()
         self.assertEqual(response.status_code, 200)
         with closing(sqlite3.connect(self.db)) as db:
             self.assertEqual(db.execute("SELECT COUNT(*) FROM contact_messages").fetchone()[0], 1)
+            self.assertIn("Scheme information", db.execute("SELECT message FROM contact_messages").fetchone()[0])
+
+    async def test_contact_delivery_unavailable(self):
+        from backend.app.contact_mail import MailConfigurationError
+        with patch("backend.app.main.send_contact_email", side_effect=MailConfigurationError):
+            response = await self.client.post("/api/contact", json={"name": "Test", "email": "test@example.org", "message": "A test message."})
+        self.assertEqual(response.status_code, 503)
+
+    async def test_contact_rejects_invalid_email_and_subject(self):
+        response = await self.client.post("/api/contact", json={"name": "Test", "email": "bad\\nBcc: test@example.org", "subject": "Invalid", "message": "A test message."})
+        self.assertEqual(response.status_code, 422)
 
 if __name__ == "__main__":
     unittest.main()

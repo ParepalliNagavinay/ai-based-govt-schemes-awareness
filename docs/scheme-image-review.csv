@@ -1,0 +1,41 @@
+state,row,column,sheet_label,local_candidate_id,local_candidate_name,proposed_storage_path,review
+Andhra Pradesh,1,1,NTR Bharosa Pension Scheme,1,NTR Bharosa Pension Scheme,andhra-pradesh/ap-ntr-bharosa-pension-scheme/<unique>.webp,Name matches
+Andhra Pradesh,1,2,Annadata Sukhibhava,2,Annadata Sukhibhava–PM Kisan,andhra-pradesh/ap-annadata-sukhibhava-pm-kisan/<unique>.webp,Partial name; record includes PM Kisan
+Andhra Pradesh,1,3,Thalliki Vandanam,3,Thalliki Vandanam,andhra-pradesh/ap-thalliki-vandanam/<unique>.webp,Name matches
+Andhra Pradesh,1,4,Deepam 2.0,4,Deepam 2.0,andhra-pradesh/ap-deepam-2-0/<unique>.webp,Name matches
+Andhra Pradesh,1,5,Stree Shakti Free Bus Travel,5,Stree Shakti – Free Bus Travel,andhra-pradesh/ap-stree-shakti-free-bus-travel/<unique>.webp,Spelling varies
+Andhra Pradesh,2,1,Aarogyasri,6,Aarogyasri,andhra-pradesh/ap-aarogyasri/<unique>.webp,Name matches
+Andhra Pradesh,2,2,Aadabidda Nidhi,7,Aadabidda Nidhi,andhra-pradesh/ap-aadabidda-nidhi/<unique>.webp,Name matches
+Andhra Pradesh,2,3,Yuva Galam,8,Yuva Galam / Unemployment Assistance Commitment,andhra-pradesh/ap-yuva-galam-unemployment-assistance-commitment/<unique>.webp,Partial name; confirm unemployment commitment
+Andhra Pradesh,2,4,Mana Badi Mana Bhavishyathu,9,Mana Badi – Mana Bhavishyathu,andhra-pradesh/ap-mana-badi-mana-bhavishyathu/<unique>.webp,Spelling varies
+Andhra Pradesh,2,5,Dokka Seethamma Mid-Day Meal,10,Dokka Seethamma Mid-Day Meal Scheme,andhra-pradesh/ap-dokka-seethamma-mid-day-meal-scheme/<unique>.webp,Name matches
+Andhra Pradesh,3,1,Bala Sanjeevani,11,Bala Sanjeevani,andhra-pradesh/ap-bala-sanjeevani/<unique>.webp,Name matches
+Andhra Pradesh,3,2,YSR Housing Scheme,,,,No matching local record
+Andhra Pradesh,3,3,YSR Rythu Bharosa,18,YSR Rythu Bharosa – Legacy,andhra-pradesh/ap-ysr-rythu-bharosa-legacy/<unique>.webp,Partial name; record marked legacy
+Andhra Pradesh,3,4,Pension Kanuka,,,,No matching local record
+Andhra Pradesh,3,5,Disabled Welfare Schemes,,,,Generic label; no specific local match
+Andhra Pradesh,4,1,Jagananna Vidya Deevena,20,Jagananna Vidya Deevena / Vasathi Deevena – Legacy,andhra-pradesh/ap-jagananna-vidya-deevena-vasathi-deevena-legacy/<unique>.webp,Partial name; record also includes Vasathi Deevena
+Andhra Pradesh,4,2,Jagananna Cheyutha,,,,No matching local record
+Andhra Pradesh,4,3,Jagananna Arogya Suraksha,,,,No matching local record
+Andhra Pradesh,4,4,Jal Jeevan Mission AP,,,,No matching local record
+Andhra Pradesh,4,5,Mahila Shakti Scheme,,,,No matching local record
+Telangana,1,1,Rythu Bandhu,,,,Different name from Rythu Bharosa
+Telangana,1,2,Rythu Bima,26,Rythu Bima,telangana/ts-rythu-bima/<unique>.webp,Name matches
+Telangana,1,3,KCR Kit,,,,No matching local record
+Telangana,1,4,KCR Pregnant Women Scheme,,,,No matching local record
+Telangana,1,5,Kalyana Lakshmi & Shaadi Mubarak,,,,Two separate local records 30 and 31
+Telangana,2,1,Aasara Pension Scheme,,,,Different name from Cheyutha Pensions
+Telangana,2,2,Indiramma Indlu,27,Indiramma Indlu,telangana/ts-indiramma-indlu/<unique>.webp,Name matches
+Telangana,2,3,Indiramma Gas,,,,Different name from Mahalakshmi LPG
+Telangana,2,4,Ration Card Scheme,,,,No matching local record
+Telangana,2,5,Rajiv Aarogyasri,24,Cheyutha / Rajiv Aarogyasri,telangana/ts-cheyutha-rajiv-aarogyasri/<unique>.webp,Partial name; record also includes Cheyutha
+Telangana,3,1,Mana Ooru Mana Badi,,,,No matching local record
+Telangana,3,2,Rythu Vedika,,,,No matching local record
+Telangana,3,3,Telangana Scholarships,,,,Ambiguous between records 36 and 37
+Telangana,3,4,Gruha Jyothi,23,Gruha Jyothi,telangana/ts-gruha-jyothi/<unique>.webp,Name matches
+Telangana,3,5,Mission Bhagiratha,,,,No matching local record
+Telangana,4,1,Differently Abled Pension,,,,No matching local record
+Telangana,4,2,Women Empowerment Schemes,,,,Generic label; no specific local match
+Telangana,4,3,Mana Yuvatha,,,,No matching local record
+Telangana,4,4,Telangana Free Bus Pass,,,,Different label from Mahalakshmi free bus travel
+Telangana,4,5,Basti Dawakhana,,,,No matching local record
