@@ -2,7 +2,6 @@ import json
 import logging
 import os
 import sqlite3
-import smtplib
 from contextlib import asynccontextmanager, closing
 from pathlib import Path
 from typing import Any
@@ -285,15 +284,15 @@ def contact(body: Contact, user=Depends(require_user)):
             db.execute("INSERT INTO contact_messages(name,email,message) VALUES(?,?,?)",
                        (stored.name, stored.email, stored.message))
     try:
-        send_contact_email(body)
+        send_contact_email(body, user_id=user.get("id") if user else None)
     except MailConfigurationError as exc:
-        logger.warning("Contact email delivery skipped: SMTP configuration is invalid or incomplete")
+        logger.warning("Contact email delivery skipped: Resend configuration is invalid or incomplete")
         detail = str(exc) or "Email delivery is not configured. Please use the contact email directly."
         raise HTTPException(503, detail) from exc
     except MailDeliveryError as exc:
         logger.warning("Contact email delivery failed")
         raise HTTPException(502, str(exc)) from exc
-    except (OSError, smtplib.SMTPException, ValueError) as exc:
+    except (OSError, ValueError) as exc:
         logger.warning("Contact email delivery failed unexpectedly")
         raise HTTPException(502, "Your message was saved, but email delivery failed. Please try again later.") from exc
     return {"message": "Your message was sent successfully."}
