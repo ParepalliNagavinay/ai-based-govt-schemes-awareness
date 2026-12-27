@@ -7,6 +7,7 @@ import {Landmark, Search, Globe, ArrowRight, ChevronRight, Check, Shield, MapPin
   Wallet, Bus, Soup, Bookmark, FileText, MessageCircle, LayoutGrid, Menu, Sparkles, Mail, LockKeyhole} from 'lucide-react';
 import i18next from 'i18next';
 import axios from 'axios';
+import {apiUrl} from './lib/apiConfig.js';
 import './tailwind.css';
 import {startApp, labels, configureClient} from './app.js';
 import {getAccessToken} from './lib/supabaseClient.js';
@@ -43,7 +44,7 @@ configureClient({
     const headers = {'Content-Type': options.body instanceof Blob ? (options.body.type || 'application/octet-stream') : 'application/json'};
     if (token) headers.Authorization = `Bearer ${token}`;
     const response = await axios.request({
-      url: '/api' + path, method: options.method || 'GET',
+      url: apiUrl(path), method: options.method || 'GET',
       data: options.body, headers,
       validateStatus: () => true
     });

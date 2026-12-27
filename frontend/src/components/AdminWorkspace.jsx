@@ -6,6 +6,7 @@ import {Activity, BarChart3, Bell, BookOpen, ChevronLeft, ClipboardList, FileClo
 import {useAuth} from '../context/AuthContext.jsx';
 import {supabase, getAccessToken} from '../lib/supabaseClient.js';
 import {mountSchemeSheetImport} from '../lib/schemeSheetImport.js';
+import {apiUrl} from '../lib/apiConfig.js';
 import CategoryIconUpload from './CategoryIconUpload.jsx';
 
 const permissions = ['schemes.read','schemes.write','users.read','analytics.read','applications.read','settings.read'];
@@ -175,7 +176,7 @@ async function schemes() {
   const token=await getAccessToken();
   const items=[];
   for(let page=1;;page++){
-    const response=await fetch('/api/schemes?limit=100&page='+page,{headers:{Authorization:'Bearer '+token}});
+    const response=await fetch(apiUrl('/schemes?limit=100&page='+page),{headers:{Authorization:'Bearer '+token}});
     if(!response.ok) throw new Error('Unable to load schemes.');
     const result=await response.json(); items.push(...result.items);
     if(items.length>=result.total||!result.items.length)return items;
@@ -183,7 +184,7 @@ async function schemes() {
 }
 async function editScheme(id, body) {
   const token=await getAccessToken();
-  const response=await fetch('/api/admin/schemes/'+id,{method:'PATCH',
+  const response=await fetch(apiUrl('/admin/schemes/'+id),{method:'PATCH',
     headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!response.ok) {
     const result=await response.json().catch(()=>({}));
@@ -226,7 +227,7 @@ function ProfileEditor({profile,editable,refresh,onSaved}) {
 }
 async function imageRequest(id, method, blob) {
   const token=await getAccessToken();
-  const response=await fetch('/api/admin/schemes/'+id+'/image',{method,
+  const response=await fetch(apiUrl('/admin/schemes/'+id+'/image'),{method,
     headers:{Authorization:'Bearer '+token,...(blob?{'Content-Type':blob.type}:{})},body:blob||undefined});
   const result=await response.json().catch(()=>({}));
   if(!response.ok) throw new Error(result.detail||'Image operation failed.');

@@ -1,4 +1,5 @@
 import {mountSchemeSheetImport} from './lib/schemeSheetImport.js';
+import {apiUrl} from './lib/apiConfig.js';
 
 const paths = {
   landmark:'<path d="m3 9 9-6 9 6M4 10h16M5 20h14M3 22h18M7 11v8m5-8v8m5-8v8"/>',
@@ -182,7 +183,7 @@ function page(title,content,sub=''){
   ${route!=='profile'?`<span class="citizen-heading-icon" aria-hidden="true">${icon(pageIcon)}</span>`:''}</div>
  </div>${content}</div></main>`;
 }
-async function api(path, options={}){if(requestClient)return requestClient(path,options);const res=await fetch('/api'+path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});if(!res.ok){let detail;try{detail=(await res.json()).detail}catch{}throw Error(typeof detail==='string'?detail:'Request failed ('+res.status+')')}return res.json()}
+async function api(path, options={}){if(requestClient)return requestClient(path,options);const res=await fetch(apiUrl(path),{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});if(!res.ok){let detail;try{detail=(await res.json()).detail}catch{}throw Error(typeof detail==='string'?detail:'Request failed ('+res.status+')')}return res.json()}
 const post=(p,data)=>api(p,{method:'POST',body:JSON.stringify(data)});
 function badge(s){return `<span class="badge ${s.status.includes('Legacy')?'legacy':s.status==='Active / Current'?'teal':'warn'}">${esc(s.status==='Needs Verification'?t('verify'):local(s.status))}</span>`}
 function schemeImage(s){
