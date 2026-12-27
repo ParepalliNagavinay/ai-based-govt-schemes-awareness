@@ -1,5 +1,6 @@
 import {mountSchemeSheetImport} from './lib/schemeSheetImport.js';
 import {apiUrl} from './lib/apiConfig.js';
+import {schemeArtworkUrl} from './lib/schemeArtwork.js';
 
 const paths = {
   landmark:'<path d="m3 9 9-6 9 6M4 10h16M5 20h14M3 22h18M7 11v8m5-8v8m5-8v8"/>',
@@ -190,7 +191,10 @@ function schemeImage(s){
  const [,,col]=catMeta(s.category);
  let url='';
  try {const parsed=new URL(s.image_url);if(parsed.protocol==='https:'&&!parsed.username&&!parsed.password)url=parsed.href} catch {}
- return `<div class="scheme-art ${col} ${url?'has-image':''}"><span class="art-circle"></span><span class="art-sheet back"></span><span class="art-sheet front">${icon(catMeta(s.category)[1])}<i></i><i></i></span>${url?`<img class="scheme-image" src="${esc(url)}" alt="" loading="lazy" decoding="async" width="320" height="180">`:''}</div>`;
+ const bundled=schemeArtworkUrl(s);
+ const fallback=url&&bundled&&url!==bundled?bundled:'';
+ url=url||bundled;
+ return `<div class="scheme-art ${col} ${url?'has-image':''}"><span class="art-circle"></span><span class="art-sheet back"></span><span class="art-sheet front">${icon(catMeta(s.category)[1])}<i></i><i></i></span>${url?`<img class="scheme-image" src="${esc(url)}" ${fallback?`data-fallback="${esc(fallback)}"`:''} alt="" loading="lazy" decoding="async" width="320" height="180">`:''}</div>`;
 }
 function schemeCard(s){
  return `<article class="card scheme-card">${schemeImage(s)}<div class="scheme-card-body"><div class="card-top"><span class="badge">${esc(local(s.state))}</span>${badge(s)}</div><h3>${esc(s.name)}</h3><div class="row"><span class="badge">${esc(local(s.category))}</span></div><p>${lang==='en'?esc(s.short_description):esc(local(s.category))+' · '+esc(local(s.state))}</p><p>${t('verified')}${s.last_verified?' · '+esc(s.last_verified):' · '+t('unknown')}</p><div class="card-actions">${link('scheme/'+s.id,t('details')+icon('arrow'),'text-link')}<button class="btn secondary small" data-action="save" data-id="${s.id}">${icon('bookmark')}${saved.includes(s.id)?t('remove'):t('save')}</button></div></div></article>`;
@@ -663,7 +667,9 @@ export async function startApp(){
   }
   if(!e.target.matches?.('img.scheme-image'))return;
   if(e.type==='load')e.target.classList.add('loaded');
-  else {e.target.closest('.scheme-art')?.classList.remove('has-image');e.target.remove()}
+  else if(e.target.dataset.fallback){
+   const fallback=e.target.dataset.fallback;delete e.target.dataset.fallback;e.target.src=fallback;
+  }else {e.target.closest('.scheme-art')?.classList.remove('has-image');e.target.remove()}
  };
  document.addEventListener('load',imageState,true);document.addEventListener('error',imageState,true);
  const cleanupImages=()=>{document.removeEventListener('load',imageState,true);document.removeEventListener('error',imageState,true);clearImagePreview()};
