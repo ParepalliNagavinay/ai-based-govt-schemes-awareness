@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import sqlite3
 import smtplib
@@ -16,6 +17,7 @@ from .auth import require_admin, require_permission, require_user
 from .contact_mail import EMAIL_PATTERN, SUBJECTS, MailConfigurationError, MailDeliveryError, send_contact_email
 from .database.seed_schemes import DB, initialize
 
+logger = logging.getLogger(__name__)
 WEB = Path(__file__).resolve().parents[2] / "frontend" / "public"
 DIST = WEB.parent / "dist"
 
@@ -285,11 +287,14 @@ def contact(body: Contact, user=Depends(require_user)):
     try:
         send_contact_email(body)
     except MailConfigurationError as exc:
+        logger.warning("Contact email delivery skipped: SMTP configuration is invalid or incomplete")
         detail = str(exc) or "Email delivery is not configured. Please use the contact email directly."
         raise HTTPException(503, detail) from exc
     except MailDeliveryError as exc:
+        logger.warning("Contact email delivery failed")
         raise HTTPException(502, str(exc)) from exc
     except (OSError, smtplib.SMTPException, ValueError) as exc:
+        logger.warning("Contact email delivery failed unexpectedly")
         raise HTTPException(502, "Your message was saved, but email delivery failed. Please try again later.") from exc
     return {"message": "Your message was sent successfully."}
 
